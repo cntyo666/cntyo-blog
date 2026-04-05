@@ -1,0 +1,38 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        
+    - name: Install dependencies
+      run: npm install
+      
+    - name: Generate static files
+      run: npx hexo generate
+      
+    - name: Move images to correct directory
+      run: |
+        mkdir -p public/gallery/media
+        mv public/gallery/*.JPG public/gallery/media/ 2>/dev/null || true
+        
+    - name: Deploy to Cloudflare Pages
+      uses: cloudflare/pages-action@v1
+      with:
+        apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        accountId: 2ecb54a5cd6bb22f3199bd9787c43e0b
+        projectName: cntyo-blog
+        directory: public
+        gitHubToken: ${{ secrets.GITHUB_TOKEN }}
